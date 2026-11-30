@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FocusRoom</title>
+<script>document.documentElement.dataset.theme=localStorage.getItem("fr_theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+  <nav class="nav">
+    <div class="brand"><span class="logo">F</span><b>FocusRoom</b></div>
+    <a href="#tasks" data-nav="tasks"><i>📝</i><span>Задачи</span></a>
+    <a href="#focus" data-nav="focus"><i>⏱</i><span>Фокус</span></a>
+    <a href="#stats" data-nav="stats"><i>📊</i><span>Статистика</span></a>
+    <button id="themeBtn" class="ghost" title="Сменить тему" aria-label="Сменить тему">🌙</button>
+  </nav>
+
+  <main>
+    <section id="view-tasks" class="view">
+      <header class="head">
+        <div><h2 id="greeting">Мои задачи</h2><p class="muted" id="today"></p></div>
+        <div class="card progress">
+          <div class="bar"><div id="dayBar"></div></div>
+          <small id="dayText" class="muted"></small>
+        </div>
+      </header>
+
+      <form id="taskForm" class="card">
+        <input type="hidden" id="taskId">
+        <input id="title" placeholder="Что нужно сделать?" maxlength="200" required>
+        <textarea id="description" placeholder="Описание (необязательно)" rows="2"></textarea>
+        <div class="grid">
+          <select id="status"><option>Новая</option><option>В работе</option><option>Выполнена</option></select>
+          <select id="priority"><option>Низкий</option><option selected>Средний</option><option>Высокий</option></select>
+          <input id="dueDate" type="date">
+        </div>
+        <div class="row">
+          <button class="primary" id="saveBtn">Добавить задачу</button>
+          <button type="button" class="ghost" id="cancelBtn" hidden>Отмена</button>
+        </div>
+      </form>
+
+      <div class="filters">
+        <input id="search" type="search" placeholder="🔍 Поиск по задачам">
+        <select id="statusFilter"><option value="all">Все статусы</option><option>Новая</option><option>В работе</option><option>Выполнена</option></select>
+        <select id="priorityFilter"><option value="all">Любой приоритет</option><option>Высокий</option><option>Средний</option><option>Низкий</option></select>
+      </div>
+      <div id="tasks"></div>
+    </section>
+
+    <section id="view-focus" class="view">
+      <header class="head"><div><h2>Фокус</h2><p class="muted">Техника Pomodoro: работа и отдых по таймеру</p></div></header>
+      <div class="card timer">
+        <div class="tabs" id="modeTabs">
+          <button data-mode="focus">Фокус</button><button data-mode="short">Перерыв</button><button data-mode="long">Длинный</button>
+        </div>
+        <div class="ring">
+          <svg viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs>
+            <circle cx="60" cy="60" r="54" class="track"/><circle cx="60" cy="60" r="54" class="arc" id="arc"/></svg>
+          <div class="time"><b id="clock">25:00</b><small id="modeLabel" class="muted">Фокус</small></div>
+        </div>
+        <div class="row center">
+          <button class="primary" id="startBtn">Старт</button>
+          <button class="ghost" id="resetBtn">Сброс</button>
+        </div>
+        <p class="muted center" id="sessions"></p>
+      </div>
+    </section>
+
+    <section id="view-stats" class="view">
+      <header class="head"><div><h2>Статистика</h2><p class="muted">Ваша продуктивность</p></div></header>
+      <div class="kpis" id="kpis"></div>
+      <div class="card"><h3>Выполнено за 7 дней</h3><div class="chart" id="chart"></div></div>
+      <div class="card"><h3>По приоритетам</h3><div id="prio"></div></div>
+    </section>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

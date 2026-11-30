@@ -1,0 +1,14 @@
+# Blueprint для Render. Секретов здесь нет: DATABASE_URL вводится в панели Render.
+services:
+  - type: web
+    name: focusroom
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run migrate
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false

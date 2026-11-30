@@ -1,0 +1,17 @@
+# Зависимости
+node_modules/
+
+# Секреты и локальные настройки (шаблон .env.example коммитим)
+.env
+.env.*
+!.env.example
+
+# Логи
+*.log
+npm-debug.log*
+
+# Файлы ОС и редакторов
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
