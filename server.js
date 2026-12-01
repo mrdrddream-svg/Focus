@@ -1,5 +1,6 @@
 require("dotenv").config({ quiet: true });
 
+const fs = require("fs");
 const path = require("path");
 const express = require("express");
 const { pool } = require("./db");
@@ -150,11 +151,24 @@ app.use((err, req, res, next) => {
   });
 });
 
+// Проверяем, что применены все миграции из папки migrations/
+async function checkMigrations() {
+  const files = fs.readdirSync(path.join(__dirname, "migrations")).filter((f) => f.endsWith(".sql"));
+  let applied = [];
+  try {
+    applied = (await pool.query("SELECT name FROM schema_migrations")).rows.map((r) => r.name);
+  } catch (err) {
+    if (err.code !== "42P01") throw err; // таблицы schema_migrations ещё нет
+  }
+  return files.filter((f) => !applied.includes(f)).sort();
+}
+
 async function start() {
   try {
-    const { rows } = await pool.query("SELECT to_regclass('public.tasks') AS tasks");
-    if (!rows[0].tasks) {
-      console.error("Таблица tasks не найдена. Выполните миграции: npm run migrate");
+    const pending = await checkMigrations();
+    if (pending.length > 0) {
+      console.error(`Не применены миграции: ${pending.join(", ")}`);
+      console.error("Выполните в папке проекта: npm run migrate, затем снова npm start");
       process.exit(1);
     }
   } catch (err) {

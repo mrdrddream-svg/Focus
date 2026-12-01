@@ -1,6 +1,6 @@
 -- Таблица задач FocusRoom
 
-CREATE TABLE tasks (
+CREATE TABLE IF NOT EXISTS tasks (
   id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   title       VARCHAR(200) NOT NULL CHECK (length(btrim(title)) > 0),
   description TEXT         NOT NULL DEFAULT '',
@@ -13,4 +13,4 @@ CREATE TABLE tasks (
   updated_at  TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
 
-CREATE INDEX tasks_created_at_idx ON tasks (created_at DESC);
+CREATE INDEX IF NOT EXISTS tasks_created_at_idx ON tasks (created_at DESC);

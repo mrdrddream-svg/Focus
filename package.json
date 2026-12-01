@@ -8,7 +8,8 @@
     "migrate": "node scripts/migrate.js",
     "check:persistence": "node scripts/check-persistence.js",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "smoke:remote": "node scripts/smoke-remote.js"
+    "smoke:remote": "node scripts/smoke-remote.js",
+    "db:inspect": "node scripts/inspect-db.js"
   },
   "keywords": [],
   "author": "",
