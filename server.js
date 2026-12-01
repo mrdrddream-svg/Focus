@@ -2,8 +2,8 @@ require("dotenv").config({ quiet: true });
 
 const path = require("path");
 const express = require("express");
-const cors = require("cors");
 const { pool } = require("./db");
+const { router: authRouter, requireAuth } = require("./auth");
 
 const STATUSES = ["Новая", "В работе", "Выполнена"];
 const PRIORITIES = ["Низкий", "Средний", "Высокий"];
@@ -23,8 +23,35 @@ const COLUMNS = `
 
 const app = express();
 
-app.use(cors());
-app.use(express.json());
+// За прокси хостинга (Render): TRUST_PROXY=1, иначе req.ip и req.secure будут неверными
+if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY));
+app.disable("x-powered-by");
+
+app.use((req, res, next) => {
+  res.set({
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "same-origin",
+    "Content-Security-Policy":
+      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " +
+      "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+  });
+  if (req.secure) res.set("Strict-Transport-Security", "max-age=15552000");
+  if (req.path.startsWith("/api")) res.set("Cache-Control", "no-store");
+  next();
+});
+
+// Защита от CSRF: изменяющие запросы принимаем только с нашего же сайта
+app.use((req, res, next) => {
+  if (!["GET", "HEAD", "OPTIONS"].includes(req.method) && req.get("origin")) {
+    let same = false;
+    try { same = new URL(req.get("origin")).host === req.get("host"); } catch (_) {}
+    if (!same) return res.status(403).json({ error: "Недопустимый источник запроса" });
+  }
+  next();
+});
+
+app.use(express.json({ limit: "20kb" }));
 // Раздаём только папку public, а не весь проект
 app.use(express.static(path.join(__dirname, "public")));
 
@@ -59,9 +86,13 @@ app.get("/api/health", async (req, res) => {
   res.json({ ok: true });
 });
 
+app.use("/api/auth", authRouter);
+app.use("/api/tasks", requireAuth);
+
 app.get("/api/tasks", async (req, res) => {
   const result = await pool.query(
-    `SELECT ${COLUMNS} FROM tasks ORDER BY created_at DESC, id DESC`
+    `SELECT ${COLUMNS} FROM tasks WHERE user_id = $1 ORDER BY created_at DESC, id DESC`,
+    [req.user.id]
   );
   res.json(result.rows);
 });
@@ -71,10 +102,10 @@ app.post("/api/tasks", async (req, res) => {
   if (error) return res.status(400).json({ error });
 
   const result = await pool.query(
-    `INSERT INTO tasks (title, description, status, priority, due_date, completed_at)
-     VALUES ($1, $2, $3, $4, $5, CASE WHEN $3::text = 'Выполнена' THEN now() END)
+    `INSERT INTO tasks (title, description, status, priority, due_date, completed_at, user_id)
+     VALUES ($1, $2, $3, $4, $5, CASE WHEN $3::text = 'Выполнена' THEN now() END, $6)
      RETURNING ${COLUMNS}`,
-    [value.title, value.description, value.status, value.priority, value.dueDate]
+    [value.title, value.description, value.status, value.priority, value.dueDate, req.user.id]
   );
 
   res.status(201).json(result.rows[0]);
@@ -92,9 +123,9 @@ app.put("/api/tasks/:id", async (req, res) => {
             due_date = $5, updated_at = now(),
             completed_at = CASE WHEN $3::text = 'Выполнена'
                                 THEN COALESCE(completed_at, now()) END
-      WHERE id = $6
+      WHERE id = $6 AND user_id = $7
       RETURNING ${COLUMNS}`,
-    [value.title, value.description, value.status, value.priority, value.dueDate, req.params.id]
+    [value.title, value.description, value.status, value.priority, value.dueDate, req.params.id, req.user.id]
   );
 
   if (result.rowCount === 0) return res.status(404).json({ error: "Задача не найдена" });
@@ -104,7 +135,7 @@ app.put("/api/tasks/:id", async (req, res) => {
 app.delete("/api/tasks/:id", async (req, res) => {
   if (!isValidId(req.params.id)) return res.status(400).json({ error: "Некорректный id" });
 
-  const result = await pool.query("DELETE FROM tasks WHERE id = $1", [req.params.id]);
+  const result = await pool.query("DELETE FROM tasks WHERE id = $1 AND user_id = $2", [req.params.id, req.user.id]);
 
   if (result.rowCount === 0) return res.status(404).json({ error: "Задача не найдена" });
   res.status(204).end();

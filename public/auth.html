@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Вход · FocusRoom</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="auth">
+<div class="blobs"><span></span><span></span><span></span></div>
+<main class="auth-card">
+  <div class="brand"><span class="logo">F</span><b>FocusRoom</b></div>
+  <p class="muted" id="authHint">С возвращением! Войдите, чтобы продолжить.</p>
+  <div class="tabs" id="authTabs">
+    <button type="button" data-tab="login" class="on">Вход</button>
+    <button type="button" data-tab="register">Регистрация</button>
+  </div>
+  <form id="authForm" novalidate>
+    <div class="slide" id="nameBox"><input id="name" placeholder="Ваше имя" maxlength="60" autocomplete="name"></div>
+    <input id="email" type="email" placeholder="Email" maxlength="254" autocomplete="email" required>
+    <div class="pw">
+      <input id="password" type="password" placeholder="Пароль (от 8 символов)" maxlength="128" autocomplete="current-password" required>
+      <button type="button" class="ghost eye" id="eye" aria-label="Показать пароль">👁</button>
+    </div>
+    <div class="slide" id="strengthBox"><div class="bar"><div id="strength"></div></div><small id="strengthText" class="muted"></small></div>
+    <p class="error" id="authError" role="alert"></p>
+    <button class="primary wide" id="authBtn"><span class="spin"></span><span id="authBtnText">Войти</span></button>
+  </form>
+</main>
+<script src="auth.js"></script>
+</body>
+</html>

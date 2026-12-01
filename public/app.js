@@ -12,6 +12,10 @@ const todayKey = () => dayKey(Date.now());
 
 async function api(url, options = {}) {
   const res = await fetch(url, { headers: { "Content-Type": "application/json" }, ...options });
+  if (res.status === 401) {
+    location.href = "/auth.html";
+    throw new Error("Требуется вход");
+  }
   if (!res.ok) {
     let msg = "Ошибка сервера";
     try { msg = (await res.json()).error || msg; } catch (_) {}
@@ -177,4 +181,26 @@ $("#startBtn").onclick = () => {
 $("#resetBtn").onclick = () => setMode(mode);
 $$("#modeTabs button").forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
 
-paintTimer(); route(); load();
+async function init() {
+  paintTimer();
+  route();
+  try {
+    const me = await api("/api/auth/me");
+    const h = new Date().getHours();
+    const hi = h < 5 ? "Доброй ночи" : h < 12 ? "Доброе утро" : h < 18 ? "Добрый день" : "Добрый вечер";
+    $("#greeting").textContent = `${hi}, ${me.name}`;
+    $("#uname").textContent = me.name;
+    $("#avatar").textContent = me.name.trim()[0].toUpperCase();
+  } catch (_) {
+    return;
+  }
+  load();
+}
+
+$("#logoutBtn").onclick = async () => {
+  try { await api("/api/auth/logout", { method: "POST" }); } catch (_) {}
+  document.body.classList.add("leaving");
+  setTimeout(() => (location.href = "/auth.html"), 300);
+};
+
+init();

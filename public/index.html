@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FocusRoom</title>
-<script>document.documentElement.dataset.theme=localStorage.getItem("fr_theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")</script>
+<script src="theme.js"></script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,7 +14,11 @@
     <a href="#tasks" data-nav="tasks"><i>📝</i><span>Задачи</span></a>
     <a href="#focus" data-nav="focus"><i>⏱</i><span>Фокус</span></a>
     <a href="#stats" data-nav="stats"><i>📊</i><span>Статистика</span></a>
-    <button id="themeBtn" class="ghost" title="Сменить тему" aria-label="Сменить тему">🌙</button>
+    <div class="foot">
+      <div class="user"><span class="avatar" id="avatar">?</span><span class="uname" id="uname"></span></div>
+      <button id="themeBtn" class="ghost" title="Сменить тему" aria-label="Сменить тему">🌙</button>
+      <button id="logoutBtn" class="ghost" title="Выйти" aria-label="Выйти">⎋</button>
+    </div>
   </nav>
 
   <main>
